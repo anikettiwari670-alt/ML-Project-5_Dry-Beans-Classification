@@ -1,15 +1,30 @@
 import streamlit as st
 import joblib
 import pandas as pd
+from pathlib import Path
 
-# Loading the saved model, encoder, scaler, and columns.
-model = joblib.load("SVM_Model.pkl")
-scaler = joblib.load("PowerTransformer_Scaler.pkl") 
-model_columns = joblib.load("Model_Columns.pkl")    
-le = joblib.load("Label_Encoder.pkl")
+st.set_page_config(page_title="Dry Bean Type Classification", page_icon="🌱", layout="centered")
+APP_DIR = Path(__file__).resolve().parent
 
-# UI set up. 
-st.set_page_config(page_title = "Dry Bean Type Classification", page_icon = "🌱", layout = "centered")
+@st.cache_resource
+def load_artifacts():
+    names = ["SVM_Model.pkl", "PowerTransformer_Scaler.pkl", "Model_Columns.pkl", "Label_Encoder.pkl"]
+    missing = [name for name in names if not (APP_DIR / name).is_file()]
+    if missing:
+        raise FileNotFoundError("Missing model artifact(s): " + ", ".join(missing))
+    return (
+        joblib.load(APP_DIR / names[0]),
+        joblib.load(APP_DIR / names[1]),
+        list(joblib.load(APP_DIR / names[2])),
+        joblib.load(APP_DIR / names[3]),
+    )
+
+try:
+    model, scaler, model_columns, le = load_artifacts()
+except Exception as exc:
+    st.error("The dry-bean model artifacts could not be loaded.")
+    st.exception(exc)
+    st.stop()
 st.title("🌱 Dry Bean Type Classification")
 
 st.write("Please Input the following Features to Classify the type of Dry Bean:")
