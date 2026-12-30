@@ -36,10 +36,17 @@ ShapeFactor4 = st.number_input("Shape Factor 4", min_value = 0.0, step = 0.01)
 if st.button("Predict Bean Type"):
     
     # Creating the input values as a list of lists (2D list) in the same order as saved in the model_columns.
-    input_values = [[Area, Perimeter, MajorAxisLength, MinorAxisLength, AspectRatio, Eccentricity, ConvexArea, EquivDiameter, Extent, Solidity, Roundness, Compactness, ShapeFactor1, ShapeFactor2, ShapeFactor3, ShapeFactor4]]
-    
-    # Creating a DataFrame for the input data.
-    input_data = pd.DataFrame(input_values, columns = model_columns)
+    input_values = {
+        "Area": Area, "Perimeter": Perimeter,
+        "MajorAxisLength": MajorAxisLength, "MinorAxisLength": MinorAxisLength,
+        "AspectRatio": AspectRatio, "Eccentricity": Eccentricity,
+        "ConvexArea": ConvexArea, "EquivDiameter": EquivDiameter,
+        "Extent": Extent, "Solidity": Solidity, "Roundness": Roundness,
+        "Compactness": Compactness, "ShapeFactor1": ShapeFactor1,
+        "ShapeFactor2": ShapeFactor2, "ShapeFactor3": ShapeFactor3,
+        "ShapeFactor4": ShapeFactor4,
+    }
+    input_data = pd.DataFrame([input_values]).reindex(columns=model_columns, fill_value=0)
     
     # Scaling the input data.
     input_data_scaled = scaler.transform(input_data)
