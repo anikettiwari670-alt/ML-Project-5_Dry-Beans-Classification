@@ -1,5 +1,6 @@
+# Streamlit application and model inference
+streamlit
 numpy
 pandas
-streamlit
 scikit-learn
 joblib
